@@ -11907,6 +11907,424 @@ body:has(.home-page) .site-footer__gap {
   object-fit: contain;
 }
 
+/* Inline figure — `!image[Alt](url)` / `![Alt](url)` in the article body.
+ * Never wider than the copy column: media and text share one measure, so the
+ * figure stops where the paragraphs stop (no breakout to the cover width). */
+.insight-detail__figure {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 1.25em;
+  background: var(--site-bg);
+}
+
+.insight-detail__figure-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Inline article reference — `!article[/thoughts/slug]`.
+ * Reads as the same card family as the index: square corners, cover on top,
+ * mono type label → black title → gray excerpt → mono read cue.
+ * Width follows the copy column, like every other body asset. */
+.insight-detail__ref {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  width: 100%;
+  margin: 0.35em 0 1.5em;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.insight-detail__ref-cover {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--index-card-radius);
+  background: var(--site-bg);
+  aspect-ratio: 3000 / 1687;
+}
+
+.insight-detail__ref-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.insight-detail__ref:hover .insight-detail__ref-media,
+.insight-detail__ref:focus-visible .insight-detail__ref-media {
+  transform: scale(1.025);
+}
+
+.insight-detail__ref-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.insight-detail__ref-type {
+  font-family: var(--font-label);
+  font-size: calc(var(--insight-label-size) - 3px);
+  font-weight: 500;
+  letter-spacing: var(--insight-label-tracking);
+  text-transform: uppercase;
+  color: #86868b;
+}
+
+.insight-detail__ref-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.1875rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #1d1d1f;
+}
+
+.insight-detail__ref-desc {
+  font-size: calc(var(--insight-body-size) - 1px);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: #86868b;
+}
+
+.insight-detail__ref-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  font-family: var(--font-label);
+  font-size: calc(var(--insight-label-size) - 3px);
+  font-weight: 500;
+  letter-spacing: var(--insight-label-tracking);
+  text-transform: uppercase;
+  color: #1d1d1f;
+}
+
+.insight-detail__ref-arrow {
+  display: inline-block;
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.insight-detail__ref:hover .insight-detail__ref-arrow,
+.insight-detail__ref:focus-visible .insight-detail__ref-arrow {
+  transform: translate(0.15rem, -0.15rem);
+}
+
+/* —— Insight body animated figures (ported from the author’s HTML prototypes) ——
+ * `!anim[01]` in the article body. Chrome is site chrome: square corners, ink
+ * #1d1d1f, site grays, Grtsk + mono labels. Gold / blue / green / clay inside a
+ * figure are data colours that carry meaning, not decoration.
+ * Every frame is CSS; InsightAnimFigure only toggles `.is-playing`. */
+.insight-anim {
+  --ia-ink: #1d1d1f;
+  --ia-muted: #86868b;
+  --ia-gold: #b38b50;
+  --ia-blue: #74889c;
+  --ia-line: rgba(29, 29, 31, 0.14);
+  display: block;
+  width: 100%;
+  margin: 0 0 1.75em;
+  padding: clamp(1rem, 2.6vw, 1.75rem);
+  border: 1px solid rgba(29, 29, 31, 0.12);
+  border-radius: var(--index-card-radius);
+  color: var(--ia-ink);
+  font-family: var(--font-sans);
+}
+
+.insight-anim__eyebrow {
+  display: block;
+  font-family: var(--font-label);
+  font-size: calc(var(--insight-label-size) - 2px);
+  font-weight: 500;
+  letter-spacing: var(--insight-label-tracking);
+  text-transform: uppercase;
+  color: var(--ia-muted);
+}
+
+/* `p.` is required: the article's global `.insight-detail__body p` rule
+ * (0,1,1) otherwise wins over a bare class and zeroes this margin. */
+.insight-anim p.insight-anim__title {
+  margin: 0.55rem 0 1.4rem;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ia-ink);
+}
+
+.insight-anim p.insight-anim__label {
+  margin: 1.4rem 0;
+  font-family: var(--font-label);
+  font-size: calc(var(--insight-label-size) - 2px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ia-muted);
+}
+
+/* 01 — step chains */
+.insight-anim__steps {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.insight-anim__step {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 12px 6px;
+  border: 1px solid var(--ia-line);
+  border-radius: 0;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.insight-anim__steps--custom .insight-anim__step {
+  border-color: var(--ia-gold);
+}
+
+.insight-anim__arrow {
+  display: grid;
+  place-items: center;
+  color: var(--ia-muted);
+  font-size: 0.75rem;
+}
+
+.is-playing .insight-anim__step {
+  animation: ia-highlight 7s both;
+  animation-delay: calc(var(--i) * 0.55s);
+}
+
+.insight-anim__loop {
+  margin: 0 18%;
+  padding: 10px;
+  border: 1px dashed var(--ia-gold);
+  border-top: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--ia-gold);
+}
+
+/* 02 — lead-time tracks */
+.insight-anim__metric {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.4rem 0 0.6rem;
+  font-family: var(--font-label);
+  font-size: calc(var(--insight-label-size) - 2px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ia-muted);
+}
+
+/* The figure's numbers stay in the display face — only the labels are mono. */
+.insight-anim__value {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ia-ink);
+}
+
+.insight-anim__track {
+  height: 44px;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--ia-line);
+}
+
+.insight-anim__fill {
+  display: flex;
+  height: 100%;
+  transform-origin: left;
+}
+
+.is-playing .insight-anim__fill {
+  animation: ia-grow 2s ease both;
+}
+
+.insight-anim__seg {
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+  background: #5c5c5c;
+}
+
+.insight-anim__seg--gold {
+  background: var(--ia-gold);
+}
+
+.insight-anim__big {
+  margin-top: 1.4rem;
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.375rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ia-gold);
+}
+
+/* 03 — two lanes, one deadline */
+.insight-anim__timeline {
+  position: relative;
+  padding: 0 0 28px;
+}
+
+.insight-anim__deadline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 86%;
+  border-left: 2px dashed var(--ia-gold);
+}
+
+.insight-anim__lane {
+  position: relative;
+  height: 42px;
+  background: var(--ia-line);
+}
+
+.insight-anim__bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+  background: var(--ia-blue);
+  transform-origin: left;
+}
+
+.insight-anim__bar--gold {
+  background: var(--ia-gold);
+}
+
+.is-playing .insight-anim__bar {
+  animation: ia-grow 1.2s both;
+  animation-delay: calc(var(--i) * 0.5s);
+}
+
+.insight-anim__launch {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  text-align: right;
+  color: var(--ia-gold);
+}
+
+/* 04 — attention curve */
+.insight-anim__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.insight-anim__curve {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 0;
+}
+
+.is-playing .insight-anim__curve {
+  animation: ia-draw 3s ease both;
+}
+
+.is-playing .insight-anim__late {
+  animation: ia-appear 1s 3s both;
+}
+
+@keyframes ia-highlight {
+  0%,
+  100% {
+    background: transparent;
+  }
+  12%,
+  25% {
+    background: rgba(179, 139, 80, 0.19);
+  }
+}
+
+@keyframes ia-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ia-draw {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ia-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .insight-anim {
+    padding: 0.9rem;
+  }
+
+  .insight-anim__steps {
+    flex-wrap: wrap;
+  }
+
+  .insight-anim__step {
+    flex: 1 1 25%;
+    font-size: 0.6875rem;
+  }
+
+  .insight-anim__arrow {
+    display: none;
+  }
+
+  .insight-anim__seg,
+  .insight-anim__bar {
+    font-size: 0.625rem;
+  }
+
+  .insight-anim__title {
+    font-size: 0.9375rem;
+  }
+
+  .insight-anim__loop {
+    margin: 0 6%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-anim *,
+  .insight-anim {
+    animation: none !important;
+  }
+}
+
 .insight-detail__heading {
   margin: 2em 0 0.75em;
   font-family: var(--font-sans);
@@ -11925,13 +12343,15 @@ body:has(.home-page) .site-footer__gap {
   margin-top: 0;
 }
 
+/* Level 2 — must read as ONE step under .insight-detail__heading (19px / 500),
+ * never heavier than it: same Grtsk, same ink, same weight, a size down. */
 .insight-detail__subheading {
-  margin: 1.5em 0 0.65em;
-  font-family: var(--font-desc);
-  font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem);
-  font-weight: 700;
+  margin: 1.75em 0 1.75em;
+  font-family: var(--font-sans);
+  font-size: clamp(0.9375rem, 0.9rem + 0.18vw, 1.03125rem);
+  font-weight: 500;
   letter-spacing: -0.015em;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #1d1d1f;
 }
 

@@ -1,5 +1,15 @@
+import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { getInsightAnim } from "@/components/insights/anim";
 import { ProtectedVideo } from "@/components/ProtectedVideo";
+import {
+  INSIGHT_COVER_H,
+  INSIGHT_COVER_W,
+  getInsightBySlug,
+  getInsightTagLabels,
+  isInsightVideoCover,
+} from "@/lib/insights";
 
 type InsightBodyProps = {
   content: string;
@@ -51,18 +61,98 @@ function isBulletLine(line: string) {
 
 /**
  * Standalone inline clip: `!video[Label](https://…/clip.mp4)`.
- * Renders muted, looping, control-free — the label is only its accessible name.
+ * Muted autoplay loop, no controls — the label is only its accessible name.
  */
 const VIDEO_BLOCK = /^!video\[([^\]]*)\]\((\S+)\)$/;
 
-function isSafeVideoSrc(src: string) {
+/**
+ * Standalone inline figure. Both spellings work:
+ * `!image[Alt](https://…/photo.jpg)` and plain Markdown `![Alt](…)`.
+ * Alt text is required to stay useful — it is the only description a
+ * screen reader gets, since the body has no caption block.
+ */
+const IMAGE_BLOCK = /^(?:!image\[([^\]]*)\]|!\[([^\]]*)\])\((\S+)\)$/;
+
+function isSafeSrc(src: string) {
   return /^(https?:\/\/|\/)/.test(src);
+}
+
+/**
+ * Animated figure: `!anim[01]`. The component registry lives in
+ * `components/insights/anim` so the article only carries the id.
+ */
+const ANIM_BLOCK = /^!anim\[([a-z0-9-]+)\]$/i;
+
+/**
+ * Related-article card: `!article[/thoughts/some-slug]` (a full URL works too).
+ * Resolves the article from `content/insights` at render time, so cover, title,
+ * excerpt and type label always track the article itself — nothing is copied
+ * into the body, and a renamed article never leaves a stale card behind.
+ */
+const ARTICLE_BLOCK = /^!article\[([^\]]+)\]$/;
+
+function articleSlugFromRef(ref: string) {
+  const path = ref
+    .trim()
+    .replace(/^https?:\/\/[^/]+/i, "")
+    .split(/[?#]/)[0]
+    .replace(/\/+$/, "");
+  const slug = path.split("/").filter(Boolean).pop() ?? "";
+  return /^[a-z0-9-]+$/i.test(slug) ? slug : null;
+}
+
+function ArticleRef({ slug }: { slug: string }) {
+  const insight = getInsightBySlug(slug);
+  if (!insight) return null;
+
+  const typeLabel = getInsightTagLabels(insight.tags).at(0) ?? null;
+
+  return (
+    <Link className="insight-detail__ref" href={`/thoughts/${insight.slug}`}>
+      <span className="insight-detail__ref-cover">
+        {isInsightVideoCover(insight.coverImage) ? (
+          <ProtectedVideo
+            className="insight-detail__ref-media"
+            src={insight.coverImage}
+            preload="metadata"
+            aria-label={insight.title}
+          />
+        ) : (
+          <Image
+            className="insight-detail__ref-media"
+            src={insight.coverImage}
+            alt=""
+            width={INSIGHT_COVER_W}
+            height={INSIGHT_COVER_H}
+            sizes="(max-width: 700px) 85vw, 40vw"
+          />
+        )}
+      </span>
+      <span className="insight-detail__ref-body">
+        {typeLabel ? (
+          <span className="insight-detail__ref-type">{typeLabel}</span>
+        ) : null}
+        <span className="insight-detail__ref-title">{insight.title}</span>
+        {insight.excerpt ? (
+          <span className="insight-detail__ref-desc">{insight.excerpt}</span>
+        ) : null}
+        <span className="insight-detail__ref-cta">
+          Read the article
+          <span className="insight-detail__ref-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
 }
 
 /**
  * Insight article body from Markdown hierarchy:
  * `##` / `###` headings, `>` quotations, `-` / `*` lists,
- * `**bold**` / `***bold-italic***` emphasis, and `!video[Label](url)` clips.
+ * `**bold**` / `***bold-italic***` emphasis, `!video[Label](url)` clips,
+ * `!image[Alt](url)` / `![Alt](url)` figures, `!article[/thoughts/slug]`
+ * reference cards, and `!anim[01]` animated figures.
  */
 export function InsightBody({ content }: InsightBodyProps) {
   const blocks = content
@@ -74,7 +164,7 @@ export function InsightBody({ content }: InsightBodyProps) {
     <article className="insight-detail__body">
       {blocks.map((block, index) => {
         const video = block.match(VIDEO_BLOCK);
-        if (video && isSafeVideoSrc(video[2])) {
+        if (video && isSafeSrc(video[2])) {
           const [, label, src] = video;
           return (
             <figure key={index} className="insight-detail__video">
@@ -90,6 +180,36 @@ export function InsightBody({ content }: InsightBodyProps) {
               />
             </figure>
           );
+        }
+
+        const image = block.match(IMAGE_BLOCK);
+        if (image && isSafeSrc(image[3])) {
+          const [, imageAlt, mdAlt, src] = image;
+          return (
+            <figure key={index} className="insight-detail__figure">
+              {/* eslint-disable-next-line @next/next/no-img-element -- intrinsic
+               * dimensions are unknown at build time; CSS keeps the real ratio */}
+              <img
+                className="insight-detail__figure-img"
+                src={src}
+                alt={(imageAlt ?? mdAlt ?? "").trim()}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          );
+        }
+
+        const article = block.match(ARTICLE_BLOCK);
+        if (article) {
+          const slug = articleSlugFromRef(article[1]);
+          if (slug) return <ArticleRef key={index} slug={slug} />;
+        }
+
+        const anim = block.match(ANIM_BLOCK);
+        if (anim) {
+          const Anim = getInsightAnim(anim[1]);
+          if (Anim) return <Anim key={index} />;
         }
 
         if (block.startsWith("### ")) {
