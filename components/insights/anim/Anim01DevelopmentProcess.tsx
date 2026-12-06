@@ -25,7 +25,6 @@ const CUSTOM_STEPS = [
 export function Anim01DevelopmentProcess() {
   return (
     <InsightAnimFigure
-      eyebrow="01 / Product Development"
       title="Different Products. Different Development Approaches."
       cycleMs={12800}
     >

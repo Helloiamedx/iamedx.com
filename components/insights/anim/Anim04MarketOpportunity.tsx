@@ -12,7 +12,6 @@ const LATE = "#c47762";
 export function Anim04MarketOpportunity() {
   return (
     <InsightAnimFigure
-      eyebrow="04 / Market Opportunity"
       title="The Cost of Missing the Launch Window"
       cycleMs={5600}
     >

@@ -4,7 +4,6 @@ import { InsightAnimFigure } from "./InsightAnimFigure";
 export function Anim02DevelopmentLeadTime() {
   return (
     <InsightAnimFigure
-      eyebrow="02 / Relative Lead Time"
       title="More Time to Resolve Uncertainty"
       cycleMs={3600}
     >

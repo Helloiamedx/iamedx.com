@@ -3,8 +3,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 type InsightAnimFigureProps = {
-  /** Mono label above the title, e.g. "01 / Product Development". */
-  eyebrow: string;
   title: string;
   /** One full cycle in ms — animation run plus the hold before it replays. */
   cycleMs: number;
@@ -22,7 +20,6 @@ type InsightAnimFigureProps = {
  * its resting state (bars at full width, curve fully drawn).
  */
 export function InsightAnimFigure({
-  eyebrow,
   title,
   cycleMs,
   children,
@@ -77,7 +74,6 @@ export function InsightAnimFigure({
 
   return (
     <figure className="insight-anim" ref={figureRef}>
-      <span className="insight-anim__eyebrow">{eyebrow}</span>
       <p className="insight-anim__title">{title}</p>
       {children}
     </figure>

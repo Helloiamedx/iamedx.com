@@ -40,7 +40,6 @@ function Lane({ bars }: { bars: Bar[] }) {
 export function Anim03LaunchCoordination() {
   return (
     <InsightAnimFigure
-      eyebrow="03 / Launch Coordination"
       title="Two Timelines. One Deadline."
       cycleMs={4500}
     >

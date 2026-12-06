@@ -12033,20 +12033,10 @@ body:has(.home-page) .site-footer__gap {
   font-family: var(--font-sans);
 }
 
-.insight-anim__eyebrow {
-  display: block;
-  font-family: var(--font-label);
-  font-size: calc(var(--insight-label-size) - 2px);
-  font-weight: 500;
-  letter-spacing: var(--insight-label-tracking);
-  text-transform: uppercase;
-  color: var(--ia-muted);
-}
-
 /* `p.` is required: the article's global `.insight-detail__body p` rule
  * (0,1,1) otherwise wins over a bare class and zeroes this margin. */
 .insight-anim p.insight-anim__title {
-  margin: 0.55rem 0 1.4rem;
+  margin: 0 0 1.4rem;
   font-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
   font-weight: 500;
   letter-spacing: -0.02em;
