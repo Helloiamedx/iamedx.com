@@ -23,10 +23,15 @@ export type CollectionEntry = {
   officialWebsite?: string;
   /** Studio / publisher — inserted in left CTA: Visit {companyName} official */
   companyName?: string;
-  /** Left-column IP card video (CDN). Falls back to ipLogo / ipImage, then lead hero. */
+  /** Left-column IP card video (CDN). Falls back to ipLogo / ipImage / ipFrames, then lead hero. */
   ipVideo?: string;
   /** Left-column IP card still (CDN). Used when ipVideo / ipLogo are unset. */
   ipImage?: string;
+  /**
+   * Left-column IP card auto-cycle (CDN stills, played 1 → 4 at the card-flash
+   * dwell). Used when ipVideo / ipLogo / ipImage are unset; four frames only.
+   */
+  ipFrames?: string[];
   /** Left-column studio logo on a black plate (CDN SVG/PNG). */
   ipLogo?: string;
   testimonial?: CollectionTestimonial;
@@ -111,6 +116,15 @@ const FALLOUT_NCR_RANGER_COIN_SLUG = projectSlugFromName(
 const FALLOUT_TOPS_CASINO_CHIP_SLUG = projectSlugFromName(
   "Fallout The Tops Casino Chip Collectible Coin",
 );
+const GUILD_WARS_BANNER_SLUG = projectSlugFromName("Guild Wars 2 Banner");
+
+/** Banner collection — left IP card for Guild Wars cycles four 1920×1080 stills. */
+const GUILD_WARS_IP_FRAMES = [
+  asset("images/projects/collection/guild-wars1.webp"),
+  asset("images/projects/collection/guild-wars2.webp"),
+  asset("images/projects/collection/guild-wars3.webp"),
+  asset("images/projects/collection/guild-wars4.webp"),
+];
 
 const FALLOUT_GAME_INFO =
   "A post-apocalyptic role-playing series set in a retro-futuristic United States — where factions, vaults, and scavenged culture define life after the bombs.";
@@ -196,6 +210,16 @@ export const projectCollections: ProjectCollection[] = [
         officialWebsite: "https://www.bioware.com/",
         companyName: "BioWare",
         ipLogo: asset("images/projects/collection/BioWare_logo.svg"),
+        testimonial: COLLECTION_TESTIMONIAL_PLACEHOLDER,
+      },
+      {
+        slug: GUILD_WARS_BANNER_SLUG,
+        gameTitle: "Guild Wars 2",
+        gameInfo:
+          "A long-running fantasy MMORPG set in the world of Tyria — known for its large-scale world, distinctive races and characters, and a strong community built around the game and its evolving story.",
+        officialWebsite: "https://www.nc.com/",
+        companyName: "NCSOFT",
+        ipFrames: GUILD_WARS_IP_FRAMES,
         testimonial: COLLECTION_TESTIMONIAL_PLACEHOLDER,
       },
     ],
@@ -352,6 +376,7 @@ export type CollectionProjectRow = {
   companyName?: string;
   ipVideo?: string;
   ipImage?: string;
+  ipFrames?: string[];
   ipLogo?: string;
   testimonial: CollectionTestimonial;
 };
@@ -369,10 +394,12 @@ export type CollectionIpGroup = {
   gameInfo: string[];
   officialWebsite?: string;
   companyName?: string;
-  /** Dedicated IP card video when set; else ipLogo / ipImage / lead hero. */
+  /** Dedicated IP card video when set; else ipLogo / ipImage / ipFrames / lead hero. */
   ipVideo?: string;
   /** Dedicated IP card still when set (and no ipVideo / ipLogo). */
   ipImage?: string;
+  /** Dedicated IP card auto-cycle (4 CDN stills) when set. */
+  ipFrames?: string[];
   /** Studio logo on black plate when set (and no ipVideo). */
   ipLogo?: string;
   /** Lead project supplies fallback left media; all items stack on the right. */
@@ -400,6 +427,7 @@ export function getCollectionProjects(
         companyName: entry.companyName?.trim() || undefined,
         ipVideo: entry.ipVideo?.trim() || undefined,
         ipImage: entry.ipImage?.trim() || undefined,
+        ipFrames: entry.ipFrames?.filter(Boolean),
         ipLogo: entry.ipLogo?.trim() || undefined,
         testimonial: resolveCollectionTestimonial(
           entry.slug,
@@ -413,7 +441,7 @@ export function getCollectionProjects(
 /**
  * Group resolved rows by studio when companyName is set, else by gameTitle
  * (shelf order of first appearance). Same studio / IP products stack on the
- * right; left media uses ipVideo, ipLogo, ipImage, or first project.
+ * right; left media uses ipVideo, ipLogo, ipImage, ipFrames, or first project.
  */
 export function getCollectionIpGroups(
   collection: ProjectCollection,
@@ -434,6 +462,7 @@ export function getCollectionIpGroups(
         companyName: row.companyName,
         ipVideo: row.ipVideo,
         ipImage: row.ipImage,
+        ipFrames: row.ipFrames,
         ipLogo: row.ipLogo,
         projects: [{ project: row.project, gameTitle: row.gameTitle }],
       });
@@ -453,6 +482,9 @@ export function getCollectionIpGroups(
     }
     if (!group.ipImage && row.ipImage) {
       group.ipImage = row.ipImage;
+    }
+    if (!group.ipFrames && row.ipFrames) {
+      group.ipFrames = row.ipFrames;
     }
     if (!group.ipLogo && row.ipLogo) {
       group.ipLogo = row.ipLogo;

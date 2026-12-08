@@ -8022,6 +8022,95 @@ body:has(.home-page) .site-footer__gap {
   object-fit: contain;
 }
 
+/*
+ * Left-column IP card — auto-cycling stills (1 → 4).
+ * Same per-frame dwell as the index-card hover flash (0.85s / 3 ≈ 0.283s),
+ * so four frames loop in ≈1.13s.
+ */
+.collection-detail__entry-cycle {
+  position: absolute;
+  inset: 0;
+}
+
+.collection-detail__entry-cycle-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+}
+
+.collection-detail__entry-cycle--4 .collection-detail__entry-cycle-frame--1 {
+  animation: collection-entry-cycle-4-1 1.1333s step-end infinite;
+}
+
+.collection-detail__entry-cycle--4 .collection-detail__entry-cycle-frame--2 {
+  animation: collection-entry-cycle-4-2 1.1333s step-end infinite;
+}
+
+.collection-detail__entry-cycle--4 .collection-detail__entry-cycle-frame--3 {
+  animation: collection-entry-cycle-4-3 1.1333s step-end infinite;
+}
+
+.collection-detail__entry-cycle--4 .collection-detail__entry-cycle-frame--4 {
+  animation: collection-entry-cycle-4-4 1.1333s step-end infinite;
+}
+
+@keyframes collection-entry-cycle-4-1 {
+  0%,
+  24.99% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes collection-entry-cycle-4-2 {
+  0%,
+  24.99% {
+    opacity: 0;
+  }
+  25%,
+  49.99% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes collection-entry-cycle-4-3 {
+  0%,
+  49.99% {
+    opacity: 0;
+  }
+  50%,
+  74.99% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes collection-entry-cycle-4-4 {
+  0%,
+  74.99% {
+    opacity: 0;
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
+}
+
 /* Right rail — rest video; hover cycles the three index-card stills */
 .collection-detail__project-media-cover {
   position: absolute;
@@ -8094,6 +8183,17 @@ body:has(.home-page) .site-footer__gap {
   .collection-detail__project-media-frame--swap:hover
     .collection-detail__project-swap-frame--3 {
     animation: none;
+  }
+}
+
+/* Left IP card auto-cycle — reduced motion keeps still 1 only */
+@media (prefers-reduced-motion: reduce) {
+  .collection-detail__entry-cycle-frame {
+    animation: none;
+  }
+
+  .collection-detail__entry-cycle-frame--1 {
+    opacity: 1;
   }
 }
 

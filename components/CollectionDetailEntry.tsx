@@ -27,6 +27,8 @@ type CollectionDetailEntryProps = {
   ipVideo?: string;
   /** Dedicated left-column IP still when set (and no ipVideo / ipLogo) */
   ipImage?: string;
+  /** Dedicated left-column IP auto-cycle — 4 stills played 1 → 4 */
+  ipFrames?: string[];
   /** Studio logo on black plate when set (and no ipVideo) */
   ipLogo?: string;
   /** Lead project = left IP media fallback; all projects stack on the right */
@@ -43,12 +45,14 @@ function getCollectionOutcomeSections(project: Project): CaseCopySection[] {
 function CollectionIpHero({
   ipVideo,
   ipImage,
+  ipFrames,
   ipLogo,
   companyName,
   fallbackProject,
 }: {
   ipVideo?: string;
   ipImage?: string;
+  ipFrames?: string[];
   ipLogo?: string;
   companyName?: string;
   fallbackProject: Project;
@@ -74,6 +78,10 @@ function CollectionIpHero({
         unlockHero
       />
     );
+  }
+
+  if (ipFrames && ipFrames.length >= 2) {
+    return <CollectionIpFrames frames={ipFrames} />;
   }
 
   return (
@@ -189,6 +197,40 @@ function CollectionStill({
   );
 }
 
+/**
+ * Left-column IP card as an auto-cycling still stack.
+ * Cadence = index-card hover flash dwell (0.85s / 3 frames ≈ 0.283s per frame),
+ * so four frames loop in ≈1.13s, 1 → 4. Any other frame count keeps still 1.
+ */
+function CollectionIpFrames({ frames }: { frames: string[] }) {
+  const stills = frames.filter(Boolean);
+
+  if (stills.length === 0) return null;
+
+  if (stills.length !== 4) {
+    return <CollectionStill src={stills[0]!} unlockHero />;
+  }
+
+  return (
+    <div
+      className="collection-detail__entry-cycle collection-detail__entry-cycle--4"
+      aria-hidden="true"
+    >
+      {stills.map((src, index) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={src}
+          className={`collection-detail__entry-cycle-frame collection-detail__entry-cycle-frame--${index + 1}`}
+          src={src}
+          alt=""
+          draggable={false}
+          onLoad={index === 0 ? () => unlockVideosAfterHero() : undefined}
+        />
+      ))}
+    </div>
+  );
+}
+
 function CollectionProjectBlock({
   project,
 }: {
@@ -272,6 +314,7 @@ export function CollectionDetailEntry({
   companyName,
   ipVideo,
   ipImage,
+  ipFrames,
   ipLogo,
   projects,
 }: CollectionDetailEntryProps) {
@@ -288,6 +331,7 @@ export function CollectionDetailEntry({
               <CollectionIpHero
                 ipVideo={ipVideo}
                 ipImage={ipImage}
+                ipFrames={ipFrames}
                 ipLogo={ipLogo}
                 companyName={companyName}
                 fallbackProject={leadProject}

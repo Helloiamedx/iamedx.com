@@ -23,6 +23,7 @@ export function CollectionDetailBody({ collection }: CollectionDetailBodyProps) 
             companyName,
             ipVideo,
             ipImage,
+            ipFrames,
             ipLogo,
             projects,
           }) => (
@@ -32,6 +33,7 @@ export function CollectionDetailBody({ collection }: CollectionDetailBodyProps) 
             companyName={companyName}
             ipVideo={ipVideo}
             ipImage={ipImage}
+            ipFrames={ipFrames}
             ipLogo={ipLogo}
             projects={projects}
           />
