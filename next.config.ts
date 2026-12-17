@@ -58,8 +58,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    /* Dev: skip server-side image fetch — sandbox/DNS often can’t resolve CDN */
-    unoptimized: process.env.NODE_ENV === "development",
+    /* R2 images are prepared before upload. Serve them at their original URLs. */
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
