@@ -4,11 +4,10 @@ import { useEffect, useState } from "react";
 import { HeadlineMotion } from "@/components/HeadlineMotion";
 import { HeroActions } from "@/components/HeroActions";
 
-const HEADLINE =
-  "Establish a Supply Chain From Scratch Tailored to Your Business";
+const HEADLINE = "Turn Your Creative Ideas Into Physical Products";
 
 const SUBTITLE =
-  "No matter how small you start, I help turn your product ideas into a reliable and scalable supply chain in China built around your actual needs, budget, and growth.";
+  "I help designers, creative agencies, and independent brands bring their ideas to life through custom product development and small-batch manufacturing in China.";
 
 /**
  * Hero copy cascade — headline, then the supporting line, then the CTAs.
